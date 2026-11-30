@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>管理员-音频故事发布</title>
+    <style>
+        *{box-sizing:border-box;font-family:system-ui}
+        .box{width:600px;margin:30px auto;padding:24px;border:1px solid #ccc;border-radius:10px}
+        .item{margin:14px 0}
+        label{display:block;margin-bottom:6px;font-weight:bold}
+        input,textarea{width:100%;padding:8px;border:1px solid #aaa;border-radius:6px}
+        textarea{height:120px;resize:vertical}
+        button{padding:10px 22px;background:#2563eb;color:#fff;border:none;border-radius:6px;cursor:pointer;margin-right:8px}
+        button:hover{background:#1d4ed8}
+        .audio-preview{margin-top:8px}
+    </style>
+</head>
+<body>
+<div class="box">
+    <h2>📢 音频故事发布后台</h2>
+    <div class="item">
+        <label>故事标题</label>
+        <input type="text" id="title" placeholder="请输入故事标题">
+    </div>
+    <div class="item">
+        <label>故事简介</label>
+        <textarea id="intro" placeholder="输入故事简介"></textarea>
+    </div>
+    <div class="item">
+        <label>上传音频（mp3）</label>
+        <input type="file" id="audioFile" accept="audio/*">
+        <div class="audio-preview" id="audioPreview"></div>
+    </div>
+    <div class="item">
+        <button id="publishBtn">发布故事</button>
+    </div>
+</div>
+
+<script>
+let audioBase64 = "";
+const audioFile = document.getElementById('audioFile');
+const previewBox = document.getElementById('audioPreview');
+
+// 音频上传监听
+audioFile.onchange = function(e){
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev){
+        audioBase64 = ev.target.result;
+        previewBox.innerHTML = `<audio controls src="${audioBase64}">`;
+    }
+    reader.readAsDataURL(file);
+}
+
+// 发布按钮
+document.getElementById('publishBtn').onclick = function(){
+    const title = document.getElementById('title').value.trim();
+    const intro = document.getElementById('intro').value.trim();
+    if(!title){
+        alert("请填写标题！");
+        return;
+    }
+    if(!audioBase64){
+        alert("请先上传音频！");
+        return;
+    }
+    // 读取原有故事列表
+    let storyList = JSON.parse(localStorage.getItem("audioStoryList")) || [];
+    const newStory = {
+        title: title,
+        intro: intro,
+        audioSrc: audioBase64,
+        time: new Date().toLocaleString()
+    };
+    storyList.unshift(newStory); // 新故事放最前面
+    localStorage.setItem("audioStoryList", JSON.stringify(storyList));
+    alert("✅ 发布成功！客户端刷新即可看到");
+    // 清空表单
+    document.getElementById('title').value = "";
+    document.getElementById('intro').value = "";
+    audioFile.value = "";
+    audioBase64 = "";
+    previewBox.innerHTML = "";
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>客户端-音频故事收听</title>
+    <style>
+        *{box-sizing:border-box;font-family:system-ui}
+        .box{width:600px;margin:30px auto;padding:24px;border:1px solid #ccc;border-radius:10px}
+        .story-item{border-bottom:1px solid #eee;padding:16px 0}
+        .story-title{font-size:18px;font-weight:bold;margin-bottom:6px}
+        .story-intro{color:#555;margin:8px 0}
+        .time{color:#888;font-size:13px}
+        audio{margin-top:8px;width:100%}
+        .empty{text-align:center;color:#999;padding:30px}
+    </style>
+</head>
+<body>
+<div class="box">
+    <h2>🎧 故事收听大厅</h2>
+    <div id="storyWrap"></div>
+</div>
+
+<script>
+function render(){
+    const wrap = document.getElementById("storyWrap");
+    let storyList = JSON.parse(localStorage.getItem("audioStoryList")) || [];
+    if(storyList.length === 0){
+        wrap.innerHTML = `<div class="empty">暂无故事，请管理员发布后刷新页面</div>`;
+        return;
+    }
+    let html = "";
+    storyList.forEach(item=>{
+        html += `
+        <div class="story-item">
+            <div class="story-title">${item.title}</div>
+            <div class="time">发布时间：${item.time}</div>
+            <div class="story-intro">${item.intro}</div>
+            <audio controls src="${item.audioSrc}">
+        </div>
+        `
+    })
+    wrap.innerHTML = html;
+}
+render();
+</script>
+</body>
+</html>
